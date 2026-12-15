@@ -61,10 +61,14 @@ Ces deux résultats sont vérifiés automatiquement à chaque push par
 - JWT signé avec un secret d'environnement et vérifié strictement :
 
 ```python
-jwt.decode(token, config.jwt_secret,
-           algorithms=["HS256"],          # liste blanche : "none" est refusé
-           audience=AUDIENCE, issuer=ISSUER,
-           options={"require": ["exp", "iat", "sub"]})
+jwt.decode(
+    token,
+    config.jwt_secret,
+    algorithms=["HS256"],  # liste blanche : "none" est refusé
+    audience=AUDIENCE,
+    issuer=ISSUER,
+    options={"require": ["exp", "iat", "sub"]},
+)
 ```
 
 ## Ce qui reste à faire en production

@@ -22,6 +22,7 @@ ignore = [
 # Exploits and offensive tooling send crafted payloads on purpose.
 "**/exploit.py" = ["S"]
 "redteam/**" = ["S311"]
+"redteam/tests/**" = ["S", "B"]
 "tests/**" = ["S", "B"]
 "db/**" = ["S608"]
 "lab/internal_service.py" = ["S104"]

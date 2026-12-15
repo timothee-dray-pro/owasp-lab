@@ -21,6 +21,12 @@ ALLOWED_NETWORKS: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = (
 )
 EXTRA_ENV = "REDTEAM_EXTRA_TARGETS"
 
+#: Human-readable allow-list, shown by ``python -m redteam targets``.
+ALLOWED_TARGETS: tuple[str, ...] = (
+    *sorted(ALLOWED_HOSTNAMES),
+    *(str(network) for network in ALLOWED_NETWORKS),
+)
+
 
 class TargetNotAllowedError(ValueError):
     """Raised when a target is outside the lab allow-list."""

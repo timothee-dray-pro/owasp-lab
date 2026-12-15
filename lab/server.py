@@ -88,7 +88,7 @@ class AccessEventMiddleware:
                     type="http_request",
                     ip=environ.get("REMOTE_ADDR", "unknown"),
                     module=segments[0],
-                    variant=segments[1],  # type: ignore[arg-type]
+                    variant=segments[1],
                     path=path,
                     method=environ.get("REQUEST_METHOD", "GET"),
                     status=captured.get("status", 500),
