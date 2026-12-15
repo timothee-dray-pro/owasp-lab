@@ -243,3 +243,6 @@ blob-report/
 reports/
 # OS
 .DS_Store
+
+# Working spec of the project owner (kept locally, not published — ADR 0015)
+CAHIER_DES_CHARGES.md

@@ -24,7 +24,7 @@
 |---|---|---|---|---|
 | D1 | `requirements.txt` en UTF-16 | Bloquant | Réécrit en UTF-8, versions exactes ; test `test_requirements_are_utf8_and_pinned` | J1 |
 | D2 | Bases `.db` versionnées | Majeur | `git rm --cached` (conservées dans l'historique), `*.db` ignoré, remplacées par PostgreSQL + `db/init.py` | J2 |
-| D3 | Dossier `.env` = virtualenv | Majeur | Non supprimé (hors Git, donnée locale du porteur). Nouveau venv dans `.venv/` ; ADR 0003 recommande de supprimer `.env/` avant `docker compose up` | J1 |
+| D3 | Dossier `.env` = virtualenv | Majeur | Nouveau venv dans `.venv/` ; `.env/` supprimé avec l'accord du porteur et remplacé par un fichier `.env` local (ADR 0003) | J1 |
 | D4 | Vulnérable et corrigé dans le même fichier | Majeur | Séparation `vuln_app.py` / `fixed_app.py`, test AST qui interdit tout import du code vulnérable depuis le code corrigé | J3 |
 | D5 | `debug=True` partout | Majeur | Un seul serveur, debug désactivé ; seul A05 vulnérable active volontairement le débogueur | J3 |
 | D6 | Pas d'exploit reproductible ni de test | Majeur | `exploit.py` par module + `tests/test_exploits.py` (20 cas) | J3-J4 |

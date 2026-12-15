@@ -18,3 +18,4 @@ Une décision par fichier, format court (contexte, décision, justification, con
 | [0012](0012-argparse-redteam.md) | `argparse` pour la CLI redteam |
 | [0013](0013-licence-mit.md) | Licence MIT |
 | [0014](0014-attribution-commits.md) | Ligne d'attribution des commits |
+| [0015](0015-cahier-des-charges-hors-depot.md) | Cahier des charges hors du dépôt public |
