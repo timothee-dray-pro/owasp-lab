@@ -47,3 +47,28 @@ def test_requirements_are_utf8_and_pinned() -> None:
             line = line.strip()
             if line and not line.startswith(("#", "-r")):
                 assert "==" in line, f"{name}: dépendance non épinglée : {line}"
+
+
+def test_compose_binds_every_port_to_localhost_and_has_healthchecks() -> None:
+    import yaml
+
+    compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+    dockerfiles = {
+        "collector": ROOT / "collector" / "Dockerfile",
+        "dashboard": ROOT / "dashboard" / "Dockerfile",
+        "lab-flask": ROOT / "Dockerfile.lab",
+        "redteam": ROOT / "Dockerfile.lab",
+    }
+    for name, service in compose["services"].items():
+        for port in service.get("ports", []):
+            assert port.startswith("127.0.0.1:"), f"{name} publie {port} hors de 127.0.0.1"
+        has_check = "healthcheck" in service or "HEALTHCHECK" in dockerfiles[name].read_text()
+        assert has_check, f"{name} sans health check"
+
+
+def test_env_example_has_no_real_secret() -> None:
+    for line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.startswith("#"):
+            key, value = line.split("=", 1)
+            if any(word in key for word in ("PASSWORD", "SECRET", "KEY")):
+                assert value.startswith("change-me"), f"{key} doit rester un exemple"

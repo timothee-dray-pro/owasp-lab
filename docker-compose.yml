@@ -1,0 +1,92 @@
+# OWASP Lab — complete stack in one command:  docker compose up --build
+# Every published port is bound to 127.0.0.1: the vulnerable lab must NEVER be
+# reachable from another machine.
+name: owasp-lab
+
+x-healthy: &healthy
+  condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-owasp_lab}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [lab]
+
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [lab]
+
+  collector:
+    build: ./collector
+    environment:
+      MONGO_URL: mongodb://mongo:27017/owasp_lab_events
+      COLLECTOR_API_KEY: ${COLLECTOR_API_KEY:?définir COLLECTOR_API_KEY dans .env}
+      SESSION_SECRET: ${SESSION_SECRET:?définir SESSION_SECRET dans .env}
+      DASHBOARD_USER: ${DASHBOARD_USER:-analyste}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?définir DASHBOARD_PASSWORD dans .env}
+      LAB_URL: http://lab-flask:5000
+      SECURE_COOKIES: "false"
+    depends_on:
+      mongo: *healthy
+    ports: ["127.0.0.1:${COLLECTOR_PORT:-4000}:4000"]
+    networks: [lab]
+
+  lab-flask:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lab}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-owasp_lab}
+      LAB_SECRET_KEY: ${LAB_SECRET_KEY:?définir LAB_SECRET_KEY dans .env}
+      LAB_JWT_SECRET: ${LAB_JWT_SECRET:?définir LAB_JWT_SECRET dans .env}
+      LAB_SECURE_COOKIES: ${LAB_SECURE_COOKIES:-false}
+      COLLECTOR_URL: http://collector:4000
+      COLLECTOR_API_KEY: ${COLLECTOR_API_KEY}
+    depends_on:
+      postgres: *healthy
+      collector: *healthy
+    ports: ["127.0.0.1:${LAB_PORT:-5000}:5000"]
+    networks: [lab]
+
+  dashboard:
+    build: ./dashboard
+    depends_on:
+      collector: *healthy
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-8080}:8080"]
+    networks: [lab]
+
+  # Offensive tools in a container (optional):
+  #   docker compose run --rm redteam scanner --target http://lab-flask:5000/a03/vuln/
+  redteam:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    entrypoint: ["python", "-m", "redteam", "--output-dir", "/reports"]
+    command: ["targets"]
+    volumes: ["./reports:/reports"]
+    profiles: [tools]
+    depends_on:
+      lab-flask: *healthy
+    networks: [lab]
+
+networks:
+  lab: {}
+
+volumes:
+  postgres-data: {}
+  mongo-data: {}

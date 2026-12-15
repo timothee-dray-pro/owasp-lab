@@ -1,0 +1,12 @@
+.git
+.env
+.venv
+**/__pycache__
+**/node_modules
+collector
+dashboard
+docs
+legacy
+reports
+tests
+a06_vulnerable_components/vuln_vendor
