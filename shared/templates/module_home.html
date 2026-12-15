@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="intro">{{ summary }}</p>
+<ul class="links">
+  {% for label, href in links %}<li><a href="{{ href }}">{{ label }}</a></li>{% endfor %}
+</ul>
+{% endblock %}

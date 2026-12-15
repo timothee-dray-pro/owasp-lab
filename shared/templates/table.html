@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+{% if intro %}<p class="intro">{{ intro }}</p>{% endif %}
+<table class="table">
+  <thead><tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% else %}
+  <tr><td colspan="{{ columns|length }}">Aucun résultat.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

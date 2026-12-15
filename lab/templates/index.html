@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OWASP Lab — accueil</title>
+  <link rel="stylesheet" href="/static/lab.css">
+</head>
+<body>
+  <div class="banner banner--vuln" role="alert">LAB VULNÉRABLE — NE PAS DÉPLOYER</div>
+  <header class="header"><a class="brand" href="/">OWASP Lab</a></header>
+  <main class="container">
+    <h1>OWASP Top 10 (2021) — attaquer, observer, corriger, vérifier</h1>
+    <p class="intro">Chaque module existe en version <strong>vulnérable</strong> et <strong>corrigée</strong>.
+      Lance l'exploit du module sur les deux et compare. Usage pédagogique, en local uniquement.</p>
+    <div class="grid">
+      {% for m in modules %}
+      <section class="card module">
+        <h2>{{ m.title }}</h2>
+        <p class="cwe">{{ m.owasp }} · {{ m.cwes|join(', ') }}</p>
+        <p>{{ m.summary }}</p>
+        <p><a href="/{{ m.slug }}/vuln/">Version vulnérable</a> · <a href="/{{ m.slug }}/fixed/">Version corrigée</a></p>
+      </section>
+      {% endfor %}
+    </div>
+  </main>
+  <footer class="footer">Usage pédagogique uniquement — sur des systèmes dont tu as l'autorisation.</footer>
+</body>
+</html>
