@@ -1,0 +1,38 @@
+{
+  "bruteforce": {
+    "enabled": true,
+    "severity": "high",
+    "eventTypes": ["auth_failure", "rate_limited", "token_rejected"],
+    "threshold": 5,
+    "windowSeconds": 60,
+    "cooldownSeconds": 60
+  },
+  "scan": {
+    "enabled": true,
+    "severity": "medium",
+    "threshold": 10,
+    "windowSeconds": 60,
+    "cooldownSeconds": 120
+  },
+  "injection": {
+    "enabled": true,
+    "severity": "high",
+    "cooldownSeconds": 30,
+    "patterns": [
+      { "name": "sql-tautology", "kind": "sqli", "regex": "'\\s*(or|and)\\s+('|\\d|true)" },
+      { "name": "sql-comment", "kind": "sqli", "regex": "'\\s*(--|#|/\\*)" },
+      { "name": "sql-union", "kind": "sqli", "regex": "union(\\s|/\\*.*?\\*/)+(all\\s+)?select" },
+      { "name": "sql-time", "kind": "sqli", "regex": "(pg_sleep|sleep|waitfor\\s+delay|benchmark)\\s*\\(" },
+      { "name": "xss-script", "kind": "xss", "regex": "<\\s*script\\b" },
+      { "name": "xss-handler", "kind": "xss", "regex": "<[^>]+\\son\\w+\\s*=" },
+      { "name": "xss-javascript-url", "kind": "xss", "regex": "javascript\\s*:" },
+      { "name": "yaml-python-tag", "kind": "deserialization", "regex": "!!python/" }
+    ]
+  },
+  "ssrf": {
+    "enabled": true,
+    "severity": "critical",
+    "blockedSeverity": "medium",
+    "cooldownSeconds": 30
+  }
+}
