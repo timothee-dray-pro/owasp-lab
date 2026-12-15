@@ -1,0 +1,23 @@
+# gitleaks configuration: default rules + an allow-list limited to the lab's
+# documented, fictional fixtures (see README, "Comptes de démonstration").
+title = "owasp-lab"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fictional lab fixtures, placeholders and test values"
+paths = [
+  '''db/seed\.sql''',
+  '''\.env\.example''',
+  '''(^|/)tests?/''',
+  '''lab/internal_service\.py''',
+  '''package-lock\.json''',
+  '''legacy/''',
+]
+regexes = [
+  '''cle-secrete-tres-longue''',
+  '''a02-vuln-static-key''',
+  '''lab-fake-[a-z-]+''',
+  '''change-me-[a-z-]+''',
+]

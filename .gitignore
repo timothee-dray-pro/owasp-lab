@@ -218,3 +218,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# owasp-lab specific
+# ---------------------------------------------------------------------------
+# Local databases are rebuilt by db/init.py and never versioned
+*.db
+*.sqlite
+*.sqlite3
+# Real secrets (only .env.example is versioned)
+.env.*
+!.env.example
+# Legacy dependency installed on demand for A06 (see a06_vulnerable_components/README.md)
+a06_vulnerable_components/vuln_vendor/
+# Node / front-end
+node_modules/
+dashboard/dist/
+collector/dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+# redteam reports generated locally
+reports/
+# OS
+.DS_Store
+
+# Working spec of the project owner (kept locally, not published — ADR 0015)
+CAHIER_DES_CHARGES.md

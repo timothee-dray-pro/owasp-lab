@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OWASP Lab — attaquer, détecter, corriger | Timothée Dray</title>
+  <meta name="description" content="Laboratoire de cybersécurité : les 10 failles OWASP en version vulnérable et corrigée, outils offensifs, détection en temps réel et tableau de bord.">
+  <style>
+    :root {
+      --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --bg: #ffffff; --soft: #f8fafc;
+      --accent: #1d4ed8; --red: #dc2626; --green: #15803d; --amber: #b45309;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+    a { color: var(--accent); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header.hero { background: #0b1220; color: #e2e8f0; padding: 72px 0 56px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; color: #93c5fd; margin: 0 0 12px; }
+    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 0 0 18px; color: #fff; }
+    .lead { font-size: 20px; color: #cbd5e1; max-width: 720px; margin: 0 0 28px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+    .btn.primary { background: #2563eb; color: #fff; }
+    .btn.ghost { border: 1px solid #334155; color: #e2e8f0; }
+    section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    section.soft { background: var(--soft); }
+    h2 { font-size: 28px; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 10px; }
+    .tag.attack { background: #fee2e2; color: var(--red); }
+    .tag.defense { background: #dcfce7; color: var(--green); }
+    .tag.detect { background: #fef3c7; color: var(--amber); }
+    figure { margin: 0; }
+    figure img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+    figcaption { color: var(--muted); font-size: 14.5px; margin-top: 10px; }
+    .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .steps li { counter-increment: s; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 18px 58px; position: relative; }
+    .steps li::before { content: counter(s); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+    .steps strong { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 15.5px; background: #fff; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    td code { font-size: 14px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+    .stat { border-left: 4px solid var(--accent); padding: 6px 0 6px 16px; }
+    .stat b { display: block; font-size: 30px; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: 15px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+    .chips li { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 14.5px; }
+    .arch { width: 100%; height: auto; }
+    .note { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 16px 20px; color: #7c2d12; }
+    footer { padding: 36px 0 48px; color: var(--muted); font-size: 15px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Projet cybersécurité · open source</p>
+    <h1>OWASP Lab — attaquer, détecter, corriger</h1>
+    <p class="lead">Un laboratoire qui reproduit les 10 failles web les plus critiques, chacune en
+      version vulnérable et en version corrigée. On attaque avec des outils maison, un service de
+      détection repère l'attaque, et l'alerte s'affiche en direct sur un tableau de bord.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/timothee-dray-pro/owasp-lab">Voir le code sur GitHub</a>
+      <a class="btn ghost" href="https://github.com/timothee-dray-pro/owasp-lab/tree/main/docs/writeups">Lire les rapports de pentest</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>En bref</h2>
+    <p class="sub">Pour un lecteur non technique : ce projet montre que je sais <strong>trouver</strong>
+      une faille, <strong>la corriger</strong> et <strong>la détecter</strong>, avec des preuves vérifiées
+      automatiquement à chaque modification du code.</p>
+    <div class="grid3">
+      <div class="card"><span class="tag attack">Attaque</span><h3>10 exploits + 4 outils</h3>
+        <p>Chaque faille a un exploit reproductible. Un outillage en ligne de commande scanne, force les
+          mots de passe et sonde les injections SQL et SSRF, uniquement sur des cibles autorisées.</p></div>
+      <div class="card"><span class="tag defense">Défense</span><h3>10 correctifs prouvés</h3>
+        <p>Pour chaque faille, une version corrigée et un test qui vérifie que l'exploit réussit sur la
+          version vulnérable et échoue sur la version corrigée.</p></div>
+      <div class="card"><span class="tag detect">Détection</span><h3>Alertes en temps réel</h3>
+        <p>Les applications envoient leurs événements de sécurité à un collecteur. Quatre règles
+          (force brute, scan, injection, SSRF) lèvent des alertes, poussées en direct au tableau de bord.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <h2>Démonstration</h2>
+    <p class="sub">Un clic lance une attaque par force brute ; l'alerte apparaît en moins de trois
+      secondes, avec ses preuves. Enregistrement fait en local : le lab vulnérable n'est jamais
+      hébergé en ligne.</p>
+    <figure>
+      <img src="assets/demo-bruteforce.gif" width="960" height="645" alt="Animation : clic sur « Lancer la démo brute force », puis apparition d'une alerte « Brute force depuis 127.0.0.1 » dans le flux en direct">
+      <figcaption>Scénario de bout en bout : attaque → événements → règle de détection → alerte en direct.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Le parcours</h2>
+    <p class="sub">Chaque faille se travaille en quatre temps.</p>
+    <ol class="steps">
+      <li><strong>Attaquer</strong> lancer l'exploit sur la version vulnérable.</li>
+      <li><strong>Observer</strong> l'alerte remonte sur le tableau de bord, avec les preuves.</li>
+      <li><strong>Corriger</strong> comprendre le correctif et le comparer au code vulnérable.</li>
+      <li><strong>Vérifier</strong> le même exploit échoue sur la version corrigée.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <p class="sub">Cinq services lancés d'une seule commande avec Docker Compose, tous limités à la machine locale.</p>
+    <svg class="arch" viewBox="0 0 960 300" role="img" aria-label="Schéma : l'attaquant cible le lab Flask relié à PostgreSQL ; le lab envoie ses événements au collecteur Express relié à MongoDB ; le collecteur pousse les alertes par WebSocket au tableau de bord React consulté par l'analyste.">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+      <g font-family="system-ui, sans-serif" font-size="14" text-anchor="middle">
+        <rect x="10" y="40" width="150" height="70" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
+        <text x="85" y="70" font-weight="700" fill="#991b1b">Attaquant</text><text x="85" y="92" fill="#7f1d1d">navigateur · redteam</text>
+        <rect x="230" y="40" width="190" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+        <text x="325" y="70" font-weight="700">Lab Flask</text><text x="325" y="92" fill="#475569">10 modules vuln + corrigés</text>
+        <rect x="250" y="200" width="150" height="60" rx="30" fill="#e0e7ff" stroke="#a5b4fc"/>
+        <text x="325" y="235" font-weight="600">PostgreSQL</text>
+        <rect x="490" y="40" width="200" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+        <text x="590" y="70" font-weight="700">Collecteur Express</text><text x="590" y="92" fill="#475569">règles de détection</text>
+        <rect x="515" y="200" width="150" height="60" rx="30" fill="#dcfce7" stroke="#86efac"/>
+        <text x="590" y="235" font-weight="600">MongoDB</text>
+        <rect x="760" y="40" width="190" height="70" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+        <text x="855" y="70" font-weight="700">Tableau de bord</text><text x="855" y="92" fill="#1e3a8a">React · Tailwind</text>
+        <rect x="780" y="200" width="150" height="60" rx="10" fill="#fff" stroke="#94a3b8"/>
+        <text x="855" y="235" font-weight="600">Analyste</text>
+        <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)">
+          <path d="M160 75H226"/><path d="M325 110V196"/><path d="M420 75H486"/>
+          <path d="M590 110V196"/><path d="M690 75H756"/><path d="M855 200V114"/>
+        </g>
+        <g font-size="12" fill="#475569"><text x="453" y="28">événements</text><text x="723" y="28">WebSocket</text></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Les 10 failles couvertes</h2>
+    <p class="sub">OWASP Top 10 (2021), chacune reliée à des identifiants CWE précis et documentée
+      par un rapport de pentest simplifié.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Catégorie</th><th>Ce qui est démontré</th><th>Correctif</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A01</strong> Contrôle d'accès</td><td>devenir admin en modifiant l'URL, lire le profil d'un autre</td><td>rôle en session, contrôle par objet</td></tr>
+          <tr><td><strong>A02</strong> Cryptographie</td><td>mots de passe MD5 retrouvés en quelques millisecondes</td><td>bcrypt</td></tr>
+          <tr><td><strong>A03</strong> Injection</td><td>connexion sans mot de passe, vol de la base, XSS</td><td>requêtes paramétrées, échappement</td></tr>
+          <tr><td><strong>A04</strong> Conception</td><td>code de réinitialisation à 4 chiffres deviné en 3 s</td><td>jeton de 128 bits, usage unique</td></tr>
+          <tr><td><strong>A05</strong> Configuration</td><td>console de débogage et code source exposés</td><td>erreurs génériques, en-têtes de sécurité</td></tr>
+          <tr><td><strong>A06</strong> Composants</td><td>exécution de code via une bibliothèque obsolète (CVE)</td><td>mise à jour + audit automatique</td></tr>
+          <tr><td><strong>A07</strong> Authentification</td><td>force brute illimitée, jeton JWT non vérifié</td><td>limitation de débit, JWT strict</td></tr>
+          <tr><td><strong>A08</strong> Intégrité</td><td>exécution de code via un cookie forgé</td><td>JSON signé</td></tr>
+          <tr><td><strong>A09</strong> Journalisation</td><td>attaque invisible, mots de passe dans les logs</td><td>journal structuré + alertes</td></tr>
+          <tr><td><strong>A10</strong> SSRF</td><td>vol d'identifiants d'un service interne</td><td>liste blanche, adresses publiques seulement</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap two">
+    <div>
+      <h2>En chiffres</h2>
+      <div class="stats">
+        <div class="stat"><b>20</b><span>tests d'exploitation (vulnérable / corrigé)</span></div>
+        <div class="stat"><b>&lt; 3 s</b><span>de l'attaque à l'alerte affichée</span></div>
+        <div class="stat"><b>&lt; 6 ms</b><span>API d'alertes sur 10 000 événements</span></div>
+        <div class="stat"><b>&gt; 90 %</b><span>de couverture de tests sur les outils et le collecteur</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Technologies</h2>
+      <ul class="chips">
+        <li>Python</li><li>Flask</li><li>PostgreSQL</li><li>TypeScript</li><li>Node.js</li><li>Express</li>
+        <li>MongoDB / Mongoose</li><li>Socket.IO</li><li>React</li><li>Vite</li><li>Tailwind CSS</li>
+        <li>Recharts</li><li>Docker Compose</li><li>GitHub Actions</li><li>pytest</li><li>Vitest</li>
+        <li>Playwright</li><li>JWT</li><li>bcrypt</li><li>gitleaks</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <figure>
+      <img src="assets/dashboard-alert-detail.png" width="1280" height="860" alt="Tableau de bord : flux d'alertes et détail d'une alerte brute force">
+      <figcaption>Détail d'une alerte : règle, IP source, module, fenêtre de temps, preuves.</figcaption>
+    </figure>
+    <div>
+      <h2>Éthique</h2>
+      <p class="note">Le code vulnérable est volontaire et ne tourne qu'en local : tous les ports sont
+        liés à 127.0.0.1, chaque page affiche « LAB VULNÉRABLE — NE PAS DÉPLOYER », et les outils
+        offensifs refusent toute cible extérieure. Cette page ne présente qu'un enregistrement :
+        aucune instance du lab n'est hébergée.</p>
+      <p>Les techniques présentées ne doivent être utilisées que sur des systèmes dont on est
+        propriétaire ou pour lesquels on dispose d'une autorisation écrite.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Projet réalisé par Timothée Dray · licence MIT ·
+    <a href="https://github.com/timothee-dray-pro/owasp-lab">github.com/timothee-dray-pro/owasp-lab</a>
+  </div>
+</footer>
+
+</body>
+</html>

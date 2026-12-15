@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: weekly }
+    ignore:
+      # A06: this outdated version is deliberate (see a06_vulnerable_components/README.md)
+      - dependency-name: PyYAML
+        versions: ["5.x"]
+  - package-ecosystem: npm
+    directory: /collector
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: /dashboard
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }

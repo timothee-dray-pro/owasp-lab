@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card form" method="get" action="{{ url_for('search') }}">
+  <label for="q">Rechercher un produit</label>
+  <input id="q" name="q" value="{{ q }}">
+  <button type="submit">Rechercher</button>
+</form>
+<p>Résultats pour : {{ q }}</p>
+<table class="table">
+  <thead><tr><th>id</th><th>Produit</th><th>Prix</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ lab_title }}{% endblock %} · OWASP Lab</title>
+  <link rel="stylesheet" href="/static/lab.css">
+</head>
+<body>
+  <div class="banner banner--{{ lab_variant }}" role="alert">{{ lab_banner }}</div>
+  <header class="header">
+    <a class="brand" href="/">OWASP Lab</a>
+    <span class="tag tag--{{ lab_variant }}">{{ lab_module|upper }} · {{ 'vulnérable' if lab_variant == 'vuln' else 'corrigé' }}</span>
+    <nav>
+      <a href="{{ base_path }}/">Accueil du module</a>
+    </nav>
+  </header>
+  <main class="container">
+    <h1>{{ lab_title }}</h1>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">Usage pédagogique uniquement — à lancer en local (127.0.0.1).</footer>
+</body>
+</html>

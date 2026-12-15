@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+{% if intro %}<p class="intro">{{ intro }}</p>{% endif %}
+<form class="card form" method="{{ method|default('post') }}" action="{{ action }}">
+  {% if csrf_token is defined and (method|default('post'))|lower == 'post' %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% endif %}
+  {% for field in fields %}
+  <label for="{{ field.name }}">{{ field.label }}</label>
+  {% if field.type == 'textarea' %}
+  <textarea id="{{ field.name }}" name="{{ field.name }}" rows="8">{{ field.value|default('') }}</textarea>
+  {% else %}
+  <input id="{{ field.name }}" name="{{ field.name }}" type="{{ field.type|default('text') }}" value="{{ field.value|default('') }}" autocomplete="off">
+  {% endif %}
+  {% endfor %}
+  <button type="submit">{{ submit|default('Envoyer') }}</button>
+</form>
+{% if result %}<section class="card card--{{ result_level|default('info') }}"><pre class="evidence">{{ result }}</pre></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+# Flask lab (20 applications) + redteam CLI. Never expose this image publicly.
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+RUN useradd --create-home --uid 10001 lab \
+    && apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+
+COPY a06_vulnerable_components/requirements-vuln.txt a06_vulnerable_components/requirements-vuln.txt
+# A06: the outdated PyYAML is installed apart from the main environment (ADR 0006).
+RUN pip install --no-deps --target a06_vulnerable_components/vuln_vendor \
+        -r a06_vulnerable_components/requirements-vuln.txt
+
+COPY shared shared
+COPY db db
+COPY lab lab
+COPY redteam redteam
+COPY a01_access_control a01_access_control
+COPY a02_crypto a02_crypto
+COPY a03_sqli a03_sqli
+COPY a04_design a04_design
+COPY a05_misconfig a05_misconfig
+COPY a06_vulnerable_components a06_vulnerable_components
+COPY a07_auth a07_auth
+COPY a08_integrity a08_integrity
+COPY a09_logging a09_logging
+COPY a10_ssrf a10_ssrf
+
+USER lab
+EXPOSE 5000
+# Inside the container the lab listens on the container's interfaces;
+# docker-compose.yml publishes it on 127.0.0.1 of the host only.
+ENV LAB_HOST=0.0.0.0 LAB_PORT=5000
+HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
+    CMD curl -fsS http://127.0.0.1:5000/health || exit 1
+CMD ["sh", "-c", "python -m db.init && python -m lab"]

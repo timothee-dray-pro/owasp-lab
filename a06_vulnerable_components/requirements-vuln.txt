@@ -1,0 +1,6 @@
+# Deliberately outdated dependency of the A06 vulnerable application.
+# PyYAML 5.3.1 is affected by CVE-2020-14343 (GHSA-8q59-q68h-6hv4, PYSEC-2021-142):
+# FullLoader still builds arbitrary Python objects -> remote code execution.
+# Installed in an isolated folder, never in the main environment:
+#   python -m a06_vulnerable_components.vuln_install
+PyYAML==5.3.1
