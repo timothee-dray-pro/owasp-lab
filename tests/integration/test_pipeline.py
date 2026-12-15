@@ -43,7 +43,8 @@ def test_bruteforce_produces_an_alert_in_mongodb() -> None:
         params = {"rule": "bruteforce", "since": since.isoformat()}
         page = session.get(f"{COLLECTOR}/alerts", params=params, timeout=10).json()
         if page["total"] > 0:
-            assert page["items"][0]["evidence"]["targetedUsers"] == ["admin"]
+            # rate_limited events carry no username ("?"), so only require "admin" to be there.
+            assert "admin" in page["items"][0]["evidence"]["targetedUsers"]
             return
         time.sleep(1)
     pytest.fail("aucune alerte bruteforce reçue en 20 s")
