@@ -1,0 +1,49 @@
+[project]
+name = "owasp-lab"
+version = "1.0.0"
+description = "Laboratoire OWASP Top 10 : attaque, défense, détection."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".env", ".venv", "legacy", "a06_vulnerable_components/vuln_vendor", "dashboard", "collector"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # French text legitimately uses typographic characters
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Deliberately vulnerable code: the "insecure" patterns are the point of the lab.
+"**/vuln_*.py" = ["S"]
+# Exploits and offensive tooling send crafted payloads on purpose.
+"**/exploit.py" = ["S"]
+"redteam/**" = ["S311"]
+"tests/**" = ["S", "B"]
+"db/**" = ["S608"]
+"lab/internal_service.py" = ["S104"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["shared", "redteam"]
+exclude = ["vuln_vendor"]
+
+[[tool.mypy.overrides]]
+module = ["psycopg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "redteam/tests"]
+addopts = "-ra"
+markers = [
+    "db: needs a PostgreSQL database (DATABASE_URL)",
+    "vendor: needs the legacy dependency of A06 installed",
+]
+
+[tool.coverage.run]
+source = ["redteam"]
+omit = ["redteam/tests/*"]

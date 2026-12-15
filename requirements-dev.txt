@@ -1,0 +1,10 @@
+# Development and CI tooling (lint, types, tests, dependency audit).
+-r requirements.txt
+coverage==7.18.0
+mypy==2.4.1
+pip-audit==2.10.1
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.7
+types-PyYAML==6.0.12.20261206
+types-requests==2.33.0.20261030
